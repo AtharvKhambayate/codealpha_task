@@ -1,0 +1,73 @@
+{% extends 'network/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="post-header">
+        <a href="{% url 'profile' post.user.username %}" style="text-decoration:none;">
+            {% if post.user.profile.profile_pic %}
+            <img src="{{ post.user.profile.profile_pic.url }}" alt="avatar" class="avatar">
+            {% else %}
+            <div class="avatar">{{ post.user.username|first|upper }}</div>
+            {% endif %}
+        </a>
+        <div class="post-meta">
+            <div>
+                <a href="{% url 'profile' post.user.username %}" style="text-decoration: none; color: inherit;">
+                    {{ post.user.username }}
+                </a>
+            </div>
+            <span>{{ post.created_at|timesince }} ago</span>
+        </div>
+    </div>
+
+    <div class="post-content">
+        {{ post.content|linebreaks }}
+    </div>
+
+    {% if post.image %}
+    <img src="{{ post.image.url }}" class="post-image" alt="Post image">
+    {% endif %}
+
+    <div class="post-actions">
+        <a href="{% url 'like_post' post.pk %}" class="action-btn">
+            {% if request.user in post.likes.all %}
+            ❤️ {{ post.likes.count }} Like
+            {% else %}
+            🤍 {{ post.likes.count }} Like
+            {% endif %}
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <h3 class="section-title">💬 Comments</h3>
+
+    {% for comment in post.comments.all %}
+    <div class="comment-item">
+        <div class="comment-avatar">{{ comment.user.username|first|upper }}</div>
+        <div class="comment-body">
+            <span class="comment-author">{{ comment.user.username }}</span>
+            <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+            <p class="comment-text">{{ comment.content }}</p>
+        </div>
+    </div>
+    {% empty %}
+    <p style="padding: 1rem 0; color: var(--text-muted); text-align: center;">
+        🕊️ No comments yet. Be the first!
+    </p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+    <form method="post" class="comment-input-wrapper">
+        {% csrf_token %}
+        <div class="comment-avatar">{{ user.username|first|upper }}</div>
+        {{ form.content }}
+        <button type="submit" class="btn" style="padding: 0.55rem 1.1rem; flex-shrink: 0;">Send</button>
+    </form>
+    {% else %}
+    <p style="margin-top: 1rem; text-align: center; color: var(--text-secondary);">
+        <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 700;">Log in</a> to leave a comment.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

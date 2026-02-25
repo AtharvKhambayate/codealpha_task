@@ -1,0 +1,53 @@
+{% extends 'network/base.html' %}
+
+{% block content %}
+<div class="form-card card">
+    <h2 class="form-title">Welcome Back 👋</h2>
+    <p class="form-subtitle">Log in to continue your social journey.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {# ---- Username ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.username.id_for_label }}">👤 Username</label>
+            <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+                placeholder="Your username" value="{{ form.username.value|default_if_none:'' }}" autocomplete="username"
+                autofocus>
+            {% if form.username.errors %}
+            <ul class="field-errors">
+                {% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# ---- Password ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.password.id_for_label }}">🔒 Password</label>
+            <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+                placeholder="Your password" autocomplete="current-password">
+            {% if form.password.errors %}
+            <ul class="field-errors">
+                {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# ---- Non-field errors ---- #}
+        {% if form.non_field_errors %}
+        <ul class="field-errors" style="margin-bottom: 1rem;">
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        <button type="submit" class="btn btn-full" style="margin-top: 0.5rem;">
+            Log In →
+        </button>
+    </form>
+
+    <hr class="form-divider">
+    <p class="form-footer-text">
+        New to SocialApp? <a href="{% url 'register' %}">Create a Free Account</a>
+    </p>
+</div>
+{% endblock %}

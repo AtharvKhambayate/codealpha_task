@@ -1,0 +1,91 @@
+{% extends 'network/base.html' %}
+
+{% block content %}
+
+{% if user.is_authenticated %}
+<div class="card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+            {% if user.profile.profile_pic %}
+            <img src="{{ user.profile.profile_pic.url }}" alt="avatar" class="avatar">
+            {% else %}
+            <div class="avatar">{{ user.username|first|upper }}</div>
+            {% endif %}
+            <div style="flex: 1;">
+                {{ form.content }}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+                    <label class="btn btn-secondary"
+                        style="cursor: pointer; font-size: 0.88rem; padding: 0.45rem 0.85rem;">
+                        📷 Photo
+                        <input type="file" name="image" style="display: none;" accept="image/*">
+                    </label>
+                    <button type="submit" class="btn" style="padding: 0.45rem 1.2rem;">Post</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% else %}
+<div class="hero-card">
+    <h1>Welcome to SocialApp 🌍</h1>
+    <p>Connect with friends, share moments, and build your community — all in one place.</p>
+    <div class="hero-actions">
+        <a href="{% url 'login' %}" class="btn btn-white">🔑 Log In</a>
+        <a href="{% url 'register' %}" class="btn btn-outline-white">✨ Create Account</a>
+    </div>
+</div>
+{% endif %}
+
+{% for post in posts %}
+<div class="card">
+    <div class="post-header">
+        <a href="{% url 'profile' post.user.username %}" style="text-decoration: none;">
+            {% if post.user.profile.profile_pic %}
+            <img src="{{ post.user.profile.profile_pic.url }}" alt="avatar" class="avatar">
+            {% else %}
+            <div class="avatar">{{ post.user.username|first|upper }}</div>
+            {% endif %}
+        </a>
+        <div class="post-meta">
+            <div>
+                <a href="{% url 'profile' post.user.username %}" style="text-decoration: none; color: inherit;">
+                    {{ post.user.username }}
+                </a>
+            </div>
+            <span>{{ post.created_at|timesince }} ago</span>
+        </div>
+    </div>
+
+    <div class="post-content">
+        {{ post.content|linebreaks }}
+    </div>
+
+    {% if post.image %}
+    <img src="{{ post.image.url }}" class="post-image" alt="Post image">
+    {% endif %}
+
+    <div class="post-actions">
+        <a href="{% url 'like_post' post.pk %}" class="action-btn">
+            {% if request.user in post.likes.all %}
+            ❤️ {{ post.likes.count }} Like
+            {% else %}
+            🤍 {{ post.likes.count }} Like
+            {% endif %}
+        </a>
+        <a href="{% url 'post_detail' post.pk %}" class="action-btn">
+            💬 {{ post.comments.count }} Comment
+        </a>
+    </div>
+</div>
+{% empty %}
+{% if user.is_authenticated %}
+<div class="card" style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">
+    <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📭</div>
+    <p style="font-weight: 600;">No posts yet. Be the first to share something!</p>
+</div>
+{% endif %}
+{% endfor %}
+
+{% endblock %}

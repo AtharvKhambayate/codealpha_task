@@ -1,0 +1,44 @@
+{% extends 'network/base.html' %}
+
+{% block content %}
+<div class="form-card card">
+    <h2 class="form-title">Edit Profile ✏️</h2>
+    <p class="form-subtitle">Update your bio and profile picture.</p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {# ---- Bio ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.bio.id_for_label }}">📝 Bio</label>
+            <textarea name="{{ form.bio.html_name }}" id="{{ form.bio.id_for_label }}"
+                placeholder="Tell people a little about yourself..." rows="3"
+                style="resize: vertical;">{{ form.bio.value|default_if_none:'' }}</textarea>
+            {% if form.bio.errors %}
+            <ul class="field-errors">
+                {% for error in form.bio.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# ---- Profile Picture ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.profile_pic.id_for_label }}">🖼️ Profile Picture</label>
+            <input type="file" name="{{ form.profile_pic.html_name }}" id="{{ form.profile_pic.id_for_label }}"
+                accept="image/*" style="padding: 0.5rem;">
+            <div class="field-hint">
+                Upload a square image (JPG, PNG) for best results.
+            </div>
+            {% if form.profile_pic.errors %}
+            <ul class="field-errors">
+                {% for error in form.profile_pic.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-full" style="margin-top: 0.5rem;">
+            Save Changes ✓
+        </button>
+    </form>
+</div>
+{% endblock %}

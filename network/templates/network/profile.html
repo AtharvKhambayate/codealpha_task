@@ -1,0 +1,83 @@
+{% extends 'network/base.html' %}
+
+{% block content %}
+<div class="card profile-header">
+    <div class="profile-banner"></div>
+    <div class="profile-info">
+        {% if profile_user.profile.profile_pic %}
+        <img src="{{ profile_user.profile.profile_pic.url }}" alt="avatar" class="profile-pic-lg">
+        {% else %}
+        <div class="profile-pic-lg" style="margin: 0 auto;">
+            <span>{{ profile_user.username|first|upper }}</span>
+        </div>
+        {% endif %}
+
+        <h1 class="profile-name">{{ profile_user.username }}</h1>
+        <p class="profile-bio">{{ profile_user.profile.bio }}</p>
+
+        <div class="stats">
+            <div class="stat-item">
+                <strong>{{ posts|length }}</strong>
+                Posts
+            </div>
+            <div class="stat-item">
+                <strong>{{ followers_count }}</strong>
+                Followers
+            </div>
+            <div class="stat-item">
+                <strong>{{ following_count }}</strong>
+                Following
+            </div>
+        </div>
+
+        {% if user.is_authenticated and user != profile_user %}
+        <a href="{% url 'follow_user' profile_user.username %}" class="btn">
+            {% if is_following %}
+            ✓ Unfollow
+            {% else %}
+            + Follow
+            {% endif %}
+        </a>
+        {% elif user == profile_user %}
+        <a href="{% url 'edit_profile' %}" class="btn btn-secondary">✏️ Edit Profile</a>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="section-title">Posts</h2>
+{% for post in posts %}
+<div class="card">
+    <div class="post-header">
+        {% if post.user.profile.profile_pic %}
+        <img src="{{ post.user.profile.profile_pic.url }}" alt="avatar" class="avatar">
+        {% else %}
+        <div class="avatar">{{ post.user.username|first|upper }}</div>
+        {% endif %}
+        <div class="post-meta">
+            <div>{{ post.user.username }}</div>
+            <span>{{ post.created_at|timesince }} ago</span>
+        </div>
+    </div>
+    <div class="post-content">
+        {{ post.content|linebreaks }}
+    </div>
+    {% if post.image %}
+    <img src="{{ post.image.url }}" class="post-image" alt="Post image">
+    {% endif %}
+    <div class="post-actions">
+        <a href="{% url 'like_post' post.pk %}" class="action-btn">
+            ❤️ {{ post.likes.count }}
+        </a>
+        <a href="{% url 'post_detail' post.pk %}" class="action-btn">
+            💬 {{ post.comments.count }}
+        </a>
+    </div>
+</div>
+{% empty %}
+<div class="card" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📝</div>
+    <p>No posts yet.</p>
+</div>
+{% endfor %}
+
+{% endblock %}

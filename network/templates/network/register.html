@@ -1,0 +1,84 @@
+{% extends 'network/base.html' %}
+
+{% block content %}
+<div class="form-card card">
+    <h2 class="form-title">Create Account ✨</h2>
+    <p class="form-subtitle">Join the community — it's free and always will be.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {# ---- Username ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.username.id_for_label }}">👤 Username</label>
+            <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+                placeholder="Choose a username" value="{{ form.username.value|default_if_none:'' }}"
+                autocomplete="username" autofocus>
+            {% if form.username.errors %}
+            <ul class="field-errors">
+                {% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# ---- Email ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.email.id_for_label }}">📧 Email Address</label>
+            <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
+                placeholder="you@example.com" value="{{ form.email.value|default_if_none:'' }}" autocomplete="email">
+            {% if form.email.errors %}
+            <ul class="field-errors">
+                {% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# ---- Password ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.password1.id_for_label }}">🔒 Password</label>
+            <input type="password" name="{{ form.password1.html_name }}" id="{{ form.password1.id_for_label }}"
+                placeholder="Create a strong password" autocomplete="new-password">
+            <div class="field-hint">
+                <ul>
+                    <li>At least 8 characters long</li>
+                    <li>Cannot be entirely numeric</li>
+                    <li>Cannot be too similar to your username</li>
+                </ul>
+            </div>
+            {% if form.password1.errors %}
+            <ul class="field-errors">
+                {% for error in form.password1.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# ---- Confirm Password ---- #}
+        <div class="form-field-group">
+            <label for="{{ form.password2.id_for_label }}">🔐 Confirm Password</label>
+            <input type="password" name="{{ form.password2.html_name }}" id="{{ form.password2.id_for_label }}"
+                placeholder="Re-enter your password" autocomplete="new-password">
+            {% if form.password2.errors %}
+            <ul class="field-errors">
+                {% for error in form.password2.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# ---- Non-field errors ---- #}
+        {% if form.non_field_errors %}
+        <ul class="field-errors" style="margin-bottom: 1rem;">
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        <button type="submit" class="btn btn-full" style="margin-top: 0.5rem;">
+            Create My Account →
+        </button>
+    </form>
+
+    <hr class="form-divider">
+    <p class="form-footer-text">
+        Already have an account? <a href="{% url 'login' %}">Log In</a>
+    </p>
+</div>
+{% endblock %}
