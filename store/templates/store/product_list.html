@@ -1,0 +1,75 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Shop{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5 animate__animated animate__fadeIn">
+    <h1 class="display-4 fw-bold mb-3"
+        style="background: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        ✨ Discover the Future ✨
+    </h1>
+    <p class="lead text-muted">Curated collection of next-gen artifacts for the modern pioneer. 🛸</p>
+</div>
+
+<div class="row g-4">
+    {% for product in products %}
+    <div
+        class="col-12 col-md-6 col-lg-3 animate__animated animate__zoomIn animate__delay-{% cycle '0s' '1s' '2s' '3s' %}">
+        <div class="product-card h-100 border-0 shadow-lg"
+            style="background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border-radius: 20px; transition: all 0.3s ease;">
+            {% if product.image_url %}
+            <div class="overflow-hidden" style="border-radius: 20px 20px 0 0;">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top product-image"
+                    style="transition: transform 0.5s ease; height: 250px; object-fit: cover;">
+            </div>
+            {% else %}
+            <div class="product-image d-flex align-items-center justify-content-center"
+                style="height: 250px; background: linear-gradient(45deg, #1e293b, #334155); border-radius: 20px 20px 0 0;">
+                <span class="fs-1">🖼️</span>
+            </div>
+            {% endif %}
+
+            <div class="card-body p-4 text-center">
+                <h3 class="product-title h5 fw-bold mb-2">💎 {{ product.name }}</h3>
+                <p class="product-price fs-4 fw-bold text-info mb-4">${{ product.price }}</p>
+                <a href="{% url 'product_detail' product.id %}"
+                    class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow">
+                    🔍 View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <p class="fs-4 text-muted">No products available yet. 🌑</p>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .product-card:hover img {
+        transform: scale(1.1);
+    }
+
+    .animate__delay-0s {
+        animation-delay: 0.1s;
+    }
+
+    .animate__delay-1s {
+        animation-delay: 0.2s;
+    }
+
+    .animate__delay-2s {
+        animation-delay: 0.3s;
+    }
+
+    .animate__delay-3s {
+        animation-delay: 0.4s;
+    }
+</style>
+{% endblock %}
